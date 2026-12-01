@@ -6,17 +6,33 @@ def parse(puzzle_input):
     values = puzzle_input.split("\n")
     data = []
     for value in values:
-        data.append(value)
+        data.append(int(value))
     return data
 
 
 def part1(data):
-    result = 0
+    counter = {}
+    for value in data:
+        if value in counter:
+            counter[value] += 1
+        else:
+            counter[value] = 1
+    sorted_dict = {k: v for k, v in sorted(counter.items(), key=lambda item: item[1], reverse=True)}
+    values = list(sorted_dict.keys())[:-3]
+    result = values[0] * values[1] * values[2]
     return result
 
 
 def part2(data):
-    result = 0
+    counter = {}
+    for value in data:
+        if value in counter:
+            counter[value] += 1
+        else:
+            counter[value] = 1
+    sorted_dict = {k: v for k, v in sorted(counter.items(), key=lambda item: item[1])}
+    values = list(sorted_dict.keys())[:-3]
+    result = values[0] * values[1] * values[2]
     return result
 
 
