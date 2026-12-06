@@ -25,64 +25,6 @@ def parse(puzzle_input):
                     to_add.append((link, point))
         for entry in to_add:
             data[entry[0]] = [entry[1]]
-    return data
-
-
-def part1(data):
-    result = 0
-    corners = []
-    sides = []
-    middles = []
-    for point in data:
-        if len(data[point]) == 2:
-            corners.append(point)
-        if len(data[point]) == 3:
-            sides.append(point)
-        else:
-            middles.append(point)
-    # figure out width and height
-    for corner in corners:
-        visited = [corner]
-        start = data[corner][0]
-        i = 2
-        while start not in corners:
-            i += 1
-            visited.append(start)
-            for point in data[start]:
-                if point in corners and point not in visited:
-                    start = point
-                    break
-                if point in sides and point not in visited:
-                    start = point
-    # it's a perfect square, w/h = 41 so we need to find the 21st (20 at one side, 20 at the other)
-    middle = i // 2 + 1
-    visited = [corners[0]]
-    i = 1
-    start = corners[0]
-    must_have = data[start]
-    must_not = []
-    while i != middle:
-        # it needs to have these values:
-        for point in data:
-            if must_have[0] in data[point] and must_have[1] in data[point]:
-                if len(must_not) and must_not[0] not in data[point] and must_not[1] not in data[point]:
-                    visited.append(point)
-                    must_not = must_have[:]
-                    must_have = data[point]
-                    must_have.remove(must_not[0])
-                    must_have.remove(must_not[1])
-                    i += 1
-                elif len(must_not) == 0 and point not in visited:
-                    visited.append(point)
-                    must_not = must_have[:]
-                    must_have = data[point]
-                    must_have.remove(must_not[0])
-                    must_have.remove(must_not[1])
-                    i += 1
-    return visited[-1]
-
-
-def part2(data, input=True):
     result = 0
     corners = []
     sides = []
@@ -95,9 +37,17 @@ def part2(data, input=True):
         else:
             middles.append(point)
     grid = draw_graph(data, corners, sides, 41)
-    for i in range(0, len(grid)):
-        for j in range(0, len(grid[0])):
-            if grid[i][j] == 2026:
+    return grid
+
+
+def part1(data):
+    return data[len(data) // 2][len(data) // 2]
+
+
+def part2(data, input=True):
+    for i in range(0, len(data)):
+        for j in range(0, len(data[0])):
+            if data[i][j] == 2026:
                 return (i+20, j+26) # sorry for hardcoding
     return result
 
@@ -196,7 +146,6 @@ def draw_graph(data, corners, sides, length):
 def solve(puzzle_input):
     data = parse(puzzle_input)
     sol1 = part1(data)
-    data = parse(puzzle_input)
     sol2 = part2(data)
     return sol1, sol2
 
