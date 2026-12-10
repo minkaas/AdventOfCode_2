@@ -1,7 +1,7 @@
 import pathlib
 from time import time
 import math
-from collections import deque
+import heapq
 
 def parse(puzzle_input):
     values = puzzle_input.split("\n\n")
@@ -146,6 +146,30 @@ def get_neighbour(grid, start, direction):
     return start
 
 
+def get_distance(grid, end):
+    look_around = [(-1, 0), (0, 1), (1, 0), (0, -1)]
+    distances = {}
+    queue = []
+    for en in end:
+        distances[en] = 0
+        queue.append(en)
+    while queue:
+        current = queue.pop(0)
+        for dir in look_around:
+            new = get_neighbour(grid, current, dir)
+            if new not in distances:
+                distances[new] = distances[current] + 1
+                queue.append(new)
+    return distances
+
+
+def heuristic(state, distances):
+    worst = 0
+    for start in state:
+        worst = max(worst, distances[start])
+    return worst
+
+
 def part2(data):
     look_around = [(-1, 0), (0, 1), (1, 0), (0, -1)]
     all_grids = len(data)
@@ -154,22 +178,31 @@ def part2(data):
     for grid in data:
         start, end = find_start_end(grid)
         start, end = tuple(sorted(start)), frozenset(end)
-        seen = {start}
-        queue = deque([(start, 0)])
+        distances = get_distance(grid, end)
+        best_score = {start: 0}
+        current_guess = heuristic(start, distances)
+        to_explore = {current_guess: [(0, start)]}
         answer = None
-        while queue:
-            state, dist = queue.popleft()
-            if frozenset(state) == end:
-                answer = dist
-                break
-            for dir in look_around:
-                move_one = []
-                for robot in state:
-                    move_one.append(get_neighbour(grid, robot, dir))
-                move_one = tuple(sorted(move_one))
-                if move_one not in seen:
-                    seen.add(move_one)
-                    queue.append((move_one, dist + 1))
+        while answer is None:
+            if current_guess not in to_explore or len(to_explore[current_guess]) == 0:
+                current_guess += 1
+                continue
+            dist, state = to_explore[current_guess].pop()
+            if dist == best_score[state]:
+                if len(set(state)) == len(state) and frozenset(state) == end:
+                    answer = dist
+                    break
+                for dir in look_around:
+                    move_one = []
+                    for robot in state:
+                        move_one.append(get_neighbour(grid, robot, dir))
+                    move_one = tuple(sorted(move_one))
+                    if move_one not in best_score or dist + 1 < best_score[move_one]:
+                        best_score[move_one] = dist + 1
+                        guess = dist + 1 + heuristic(move_one, distances)
+                        if guess not in to_explore:
+                            to_explore[guess] = []
+                        to_explore[guess].append((dist + 1, move_one))
         print(f"Done with grid {curremt} out of {all_grids}")
         curremt += 1
         total *= answer
